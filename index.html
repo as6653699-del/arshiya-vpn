@@ -1,16 +1,91 @@
+
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Private VPN Manager</title>
-  <link rel="stylesheet" href="css/style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ARSHIYA VPN</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080d18;color:#fff;font-family:Tahoma,sans-serif}
+main{max-width:850px;margin:35px auto;padding:20px}
+header{background:#121e35;padding:25px;border-radius:18px;margin-bottom:20px}
+h1{color:#60a5fa;margin:0 0 10px}
+.card{background:#131e32;padding:22px;border-radius:15px;margin-bottom:18px}
+textarea{width:100%;height:150px;background:#080d18;color:white;border:1px solid #334155;border-radius:10px;padding:14px;direction:ltr}
+button{border:0;padding:13px 18px;border-radius:9px;background:#2563eb;color:white;cursor:pointer;margin-top:12px}
+button.delete{background:#dc2626}
+.item{background:#202e45;padding:12px;border-radius:9px;margin:10px 0;overflow-wrap:anywhere;direction:ltr}
+input{background:#080d18;color:white;padding:12px;border:1px solid #334155;border-radius:8px;width:100%;margin:8px 0}
+small{color:#94a3b8}
+</style>
 </head>
 <body>
-  <main class="container">
-    <h1>پنل مدیریت کانفیگ VPN</h1>
-    <p>مدیریت خصوصی کانفیگ‌ها</p>
-    <a href="admin/dashboard.html">ورود به پنل مدیریت</a>
-  </main>
+<main>
+<header>
+<h1>ARSHIYA VPN</h1>
+<p>مدیریت کانفیگ و اشتراک اختصاصی</p>
+<small>VPN Subscription Manager</small>
+</header>
+
+<section class="card">
+<h3>افزودن کانفیگ جدید</h3>
+<textarea id="config" placeholder="vless://..."></textarea>
+<button onclick="addConfig()">+ افزودن کانفیگ</button>
+</section>
+
+<section class="card">
+<h3>کانفیگ‌های ذخیره‌شده</h3>
+<p>تعداد: <span id="count">0</span></p>
+<div id="list"></div>
+</section>
+
+<section class="card">
+<h3>مدیریت اشتراک</h3>
+<input id="token" placeholder="توکن اشتراک اختصاصی">
+<button onclick="makeSubscription()">ساخت لینک اشتراک</button>
+<div id="subscription"></div>
+</section>
+</main>
+
+<script>
+let configs=[];
+
+function render(){
+document.getElementById('count').textContent=configs.length;
+const list=document.getElementById('list');
+list.innerHTML='';
+configs.forEach((c,i)=>{
+const div=document.createElement('div');
+div.className='item';
+const txt=document.createElement('span');
+txt.textContent=c;
+const btn=document.createElement('button');
+btn.className='delete';
+btn.textContent='حذف';
+btn.onclick=()=>{configs.splice(i,1);render()};
+div.append(txt,document.createElement('br'),btn);
+list.appendChild(div);
+});
+}
+
+function addConfig(){
+const value=document.getElementById('config').value.trim();
+if(!value)return alert('کانفیگ را وارد کن');
+if(!/^(vless|vmess|trojan|ss|hysteria2|tuic):\/\//i.test(value))
+return alert('فرمت کانفیگ معتبر نیست');
+configs.push(value);
+document.getElementById('config').value='';
+render();
+}
+
+function makeSubscription(){
+const token=document.getElementById('token').value.trim();
+if(!token)return alert('توکن را وارد کن');
+alert('این نسخه هنوز به API اشتراک متصل نشده است. ابتدا بک‌اند باید راه‌اندازی شود.');
+}
+
+render();
+</script>
 </body>
 </html>
