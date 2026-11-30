@@ -1,0 +1,225 @@
+
+name: Create VPN Manager Structure
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  create-project:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Create Project Folders
+        run: |
+          mkdir -p admin css js data subscription
+
+      - name: Create Main HTML
+        run: |
+          cat > index.html <<'EOF'
+          <!DOCTYPE html>
+          <html lang="fa" dir="rtl">
+          <head>
+            <meta charset="UTF-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1">
+            <title>Private VPN Manager</title>
+            <link rel="stylesheet" href="css/style.css">
+          </head>
+          <body>
+            <main class="container">
+              <h1>پنل مدیریت کانفیگ VPN</h1>
+              <p>مدیریت خصوصی کانفیگ‌ها</p>
+              <a href="admin/dashboard.html">ورود به پنل مدیریت</a>
+            </main>
+          </body>
+          </html>
+          EOF
+
+      - name: Create Admin Dashboard
+        run: |
+          cat > admin/dashboard.html <<'EOF'
+          <!DOCTYPE html>
+          <html lang="fa" dir="rtl">
+          <head>
+            <meta charset="UTF-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1">
+            <title>مدیریت کانفیگ‌ها</title>
+            <link rel="stylesheet" href="../css/style.css">
+          </head>
+          <body>
+            <main class="container">
+              <h1>مدیریت کانفیگ‌ها</h1>
+              <textarea id="configInput" placeholder="کانفیگ خود را وارد کنید..."></textarea>
+              <button id="addConfig">افزودن کانفیگ</button>
+              <ul id="configList"></ul>
+            </main>
+            <script src="../js/app.js"></script>
+          </body>
+          </html>
+          EOF
+
+      - name: Create CSS
+        run: |
+          cat > css/style.css <<'EOF'
+          * {
+            box-sizing: border-box;
+          }
+
+          body {
+            margin: 0;
+            background: #0b1120;
+            color: #f8fafc;
+            font-family: Tahoma, sans-serif;
+          }
+
+          .container {
+            max-width: 850px;
+            margin: 60px auto;
+            padding: 30px;
+            background: #172033;
+            border-radius: 16px;
+          }
+
+          h1 {
+            color: #60a5fa;
+          }
+
+          textarea {
+            width: 100%;
+            min-height: 130px;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 10px;
+            background: #0f172a;
+            color: white;
+            border: 1px solid #334155;
+            direction: ltr;
+          }
+
+          button, a {
+            display: inline-block;
+            padding: 12px 20px;
+            background: #2563eb;
+            color: white;
+            border: 0;
+            border-radius: 8px;
+            cursor: pointer;
+            text-decoration: none;
+          }
+
+          li {
+            padding: 12px;
+            margin: 10px 0;
+            background: #263449;
+            border-radius: 8px;
+            direction: ltr;
+            overflow-wrap: anywhere;
+          }
+          EOF
+
+      - name: Create JavaScript
+        run: |
+          cat > js/app.js <<'EOF'
+          const input = document.getElementById("configInput");
+          const addButton = document.getElementById("addConfig");
+          const list = document.getElementById("configList");
+
+          let configs = [];
+
+          async function loadConfigs() {
+            try {
+              const response = await fetch("../data/configs.json");
+              if (response.ok) {
+                configs = await response.json();
+              }
+            } catch (error) {
+              console.log("Initial config load skipped.");
+            }
+            renderConfigs();
+          }
+
+          function renderConfigs() {
+            list.innerHTML = "";
+
+            configs.forEach((config, index) => {
+              const item = document.createElement("li");
+              item.textContent = config;
+              list.appendChild(item);
+            });
+          }
+
+          addButton.addEventListener("click", () => {
+            const value = input.value.trim();
+
+            if (!value) return;
+
+            configs.push(value);
+            renderConfigs();
+            input.value = "";
+
+            alert("کانفیگ موقتاً در حافظه پنل اضافه شد. برای ذخیره دائمی باید API متصل شود.");
+          });
+
+          loadConfigs();
+          EOF
+
+      - name: Create Config Database
+        run: |
+          cat > data/configs.json <<'EOF'
+          []
+          EOF
+
+      - name: Create Subscription Endpoint Placeholder
+        run: |
+          cat > subscription/index.js <<'EOF'
+          export default {
+            async fetch(request, env) {
+              return new Response(
+                "Subscription API is not configured yet.",
+                {
+                  status: 503,
+                  headers: {
+                    "Content-Type": "text/plain; charset=utf-8"
+                  }
+                }
+              );
+            }
+          };
+          EOF
+
+      - name: Create README
+        run: |
+          cat > README.md <<'EOF'
+          # Private VPN Manager
+
+          Personal configuration management project.
+
+          ## Structure
+
+          - index.html: Main page
+          - admin/dashboard.html: Admin dashboard
+          - css/style.css: Styles
+          - js/app.js: Frontend logic
+          - data/configs.json: Configuration data
+          - subscription/index.js: Subscription API placeholder
+
+          ## Security
+
+          Keep this repository private.
+          Never store credentials or access tokens in frontend files.
+          Subscription API authentication and secure storage
+          must be configured before production use.
+          EOF
+
+      - name: Commit and Push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html admin css js data subscription README.md
+          git diff --cached --quiet || git commit -m "Create VPN Manager project structure"
+          git push
